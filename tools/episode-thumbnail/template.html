@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- 1500x1500 podcast episode thumbnail. Ported from the "Episode Thumbnail" Claude artifact.
+     Placeholders are filled by tools/render-episode.js: {{scriptTitle}} {{scriptAuthor}} {{episode}}
+     and the data URIs {{wordmark}} {{logo}} {{prompt}}. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;1,500;1,600&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0}
+  .page{width:1500px;height:1500px;background:oklch(94.5% 0.014 88);position:relative;overflow:hidden;font-family:Inter,Helvetica,Arial,sans-serif;color:oklch(20% 0.015 70);display:flex;flex-direction:column;padding:70px 84px}
+  .head{display:flex;align-items:center;justify-content:center;gap:26px}
+  .head img{height:92px;width:auto;display:block}
+  .head .pod{font-weight:800;font-size:34px;letter-spacing:.3em;padding-left:.3em}
+  .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;gap:34px;margin-top:40px}
+  .titles{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%}
+  .title{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:600;font-size:76px;line-height:1.05;white-space:nowrap}
+  .author{font-size:26px;font-weight:700;letter-spacing:.18em;color:oklch(58% 0.09 70)}
+  .photo{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .photo img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 24px 60px -30px rgba(0,0,0,.55);display:block}
+  .rule{height:2px;background:oklch(20% 0.015 70);opacity:.85;margin:30px 0 26px}
+  .foot{display:flex;align-items:center;justify-content:space-between}
+  .ep{font-size:28px;font-weight:800;letter-spacing:.06em;color:oklch(58% 0.09 70)}
+  .foot img{height:48px;width:auto;display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head"><img src="{{wordmark}}" alt="Write 7in7"><div class="pod">PODCAST</div></div>
+  <div class="mid">
+    <div class="titles"><div class="title" id="fit">{{scriptTitle}}</div><div class="author">{{scriptAuthor}}</div></div>
+    <div class="photo"><img src="{{prompt}}" alt=""></div>
+  </div>
+  <div class="rule"></div>
+  <div class="foot"><div class="ep">{{episode}}</div><img src="{{logo}}" alt="7in7"></div>
+</div>
+<script>
+  // Long titles shrink to fit on one line instead of overflowing.
+  (function () {
+    var el = document.getElementById('fit'), max = 1332, size = 76;
+    while (el.scrollWidth > max && size > 36) { size -= 2; el.style.fontSize = size + 'px'; }
+  })();
+  document.fonts.ready.then(function () {
+    var el = document.getElementById('fit'), size = parseInt(getComputedStyle(el).fontSize, 10);
+    while (el.scrollWidth > 1332 && size > 36) { size -= 2; el.style.fontSize = size + 'px'; }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+name: Podcast episode kit
+
+# Triggered by the Railway service (write7in7-webhook) via repository_dispatch (episode-new):
+# renders the episode thumbnail (1500x1500 PNG/JPG), the vertical story PNG + 10s MP4 for
+# TikTok / YouTube Shorts, and records the episode in podcast/episodes.json.
+# Commits straight to main (requires the Actions bot to be allowed to push to main).
+on:
+  repository_dispatch:
+    types: [episode-new]
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'Episode JSON {episode,month,title,writer,imdbWriter,cast,spotify}'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: episode
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    env:
+      DATA: ${{ github.event.client_payload.data || github.event.inputs.data }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write payload
+        run: printf '%s' "$DATA" > "$RUNNER_TEMP/data.json"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Install ffmpeg (for the story MP4)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render thumbnail and story
+        run: node tools/render-episode.js "$RUNNER_TEMP/data.json"
+      - name: Commit
+        run: |
+          git config user.name "write7in7-bot"
+          git config user.email "contact@write7in7.com"
+          git add "img/Episode Thumbnails" podcast
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Podcast episode kit (episode $(node -e "console.log(require(process.argv[1]).episode)" "$RUNNER_TEMP/data.json"))"
+          git pull --rebase origin main
+          git push origin HEAD:main
