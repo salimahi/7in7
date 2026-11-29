@@ -1,5 +1,5 @@
 // Renders the podcast episode thumbnail (1500x1500 PNG + JPG) and the vertical story versions
-// (1080x1920 PNG + 10s MP4 for TikTok / YouTube Shorts / Reels), then records the episode in podcast/episodes.json.
+// (1080x1920 PNG + 10s MP4 for TikTok / YouTube Shorts / Reels). The episode log (podcast/episodes.json) is updated separately by tools/episode-log.js, after the workflow syncs with main.
 // Usage: node tools/render-episode.js <data.json>
 // data.json: { episode: 6, month: '2026-11', title, writer, imdbWriter?, cast: [{name, role, imdb}], spotify? ... }
 // Prompt photo comes from img/prompts/<month>.jpg. Prints the repo-relative thumbnail path on the last line.
@@ -54,26 +54,6 @@ async function main() {
 
   const storyTpl = fs.readFileSync(path.join(__dirname, 'episode-thumbnail', 'template-story.html'), 'utf8');
   await renderStory(chromium, fill(storyTpl, vals), `${base}-story`);
-
-  // Record the episode (upsert by number) so the next run knows the next episode number.
-  const logFile = path.join(ROOT, 'podcast', 'episodes.json');
-  fs.mkdirSync(path.dirname(logFile), { recursive: true });
-  const log = fs.existsSync(logFile) ? JSON.parse(fs.readFileSync(logFile, 'utf8')) : { episodes: [] };
-  const entry = {
-    number: Number(data.episode),
-    cycle: data.month,
-    title: data.title,
-    writer: data.writer,
-    writerImdb: data.imdbWriter || '',
-    cast: data.cast || [],
-    spotify: data.spotify || '',
-    renderedAt: new Date().toISOString(),
-  };
-  const i = log.episodes.findIndex((e) => e.number === entry.number);
-  if (i >= 0) log.episodes[i] = { ...log.episodes[i], ...entry };
-  else log.episodes.push(entry);
-  log.episodes.sort((a, b) => a.number - b.number);
-  fs.writeFileSync(logFile, JSON.stringify(log, null, 2) + '\n');
 
   console.log(`img/Episode Thumbnails/${data.month}.png`);
 }

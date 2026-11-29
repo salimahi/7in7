@@ -40,12 +40,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Render thumbnail and story
         run: node tools/render-episode.js "$RUNNER_TEMP/data.json"
-      - name: Commit
+      - name: Commit and push
         run: |
           git config user.name "write7in7-bot"
           git config user.email "contact@write7in7.com"
-          git add "img/Episode Thumbnails" podcast
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Podcast episode kit (episode $(node -e "console.log(require(process.argv[1]).episode)" "$RUNNER_TEMP/data.json"))"
+          EP=$(node -e "console.log(require(process.argv[1]).episode)" "$RUNNER_TEMP/data.json")
+          # 1. Commit the rendered images, then sync with main.
+          git add "img/Episode Thumbnails"
+          git diff --cached --quiet || git commit -m "Podcast episode images (episode $EP)"
           git pull --rebase origin main
-          git push origin HEAD:main
+          # 2. Update the episode log on top of the latest main, so overlapping runs cannot conflict.
+          node tools/episode-log.js "$RUNNER_TEMP/data.json"
+          git add podcast
+          git diff --cached --quiet || git commit -m "Podcast episode log (episode $EP)"
+          # 3. Push, retrying if main moved meanwhile.
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
