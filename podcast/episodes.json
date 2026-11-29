@@ -31,32 +31,6 @@
       ],
       "spotify": "",
       "renderedAt": "2026-11-29T23:20:21.577Z"
-    },
-    {
-      "number": 7,
-      "cycle": "2026-11",
-      "title": "Step Right Up!",
-      "writer": "Emily Gerber",
-      "writerImdb": "https://www.imdb.com/name/nm11079490/?_ssoLoop=1",
-      "cast": [
-        {
-          "name": "Afroze Ali",
-          "role": "Narrator",
-          "imdb": ""
-        },
-        {
-          "name": "Christopher Clark",
-          "role": "Jonathan",
-          "imdb": "https://www.imdb.com/name/nm18643519/?ref_=ext_shr_lnk"
-        },
-        {
-          "name": "David Fritzson",
-          "role": "Andrew/Carnival Barker",
-          "imdb": "https://www.imdb.com/name/nm9319114/?ref_=ext_shr_lnk"
-        }
-      ],
-      "spotify": "",
-      "renderedAt": "2026-11-29T23:33:02.979Z"
     }
   ]
 }
