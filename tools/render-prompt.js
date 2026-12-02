@@ -32,7 +32,7 @@ async function main() {
 
   const media = photo
     ? `<div class="photo"><img src="${await downloadPhoto(data.photoUrl)}" alt=""></div>`
-    : `<div class="text"><div>${esc(data.text)}</div></div>`;
+    : `<div class="text"><div>${esc(data.cardText ?? data.text)}</div></div>`;
   const vals = {
     promptType: data.type,
     media,
