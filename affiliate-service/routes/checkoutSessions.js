@@ -19,6 +19,7 @@ router.post('/', express.json(), async (req, res) => {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: product.mode,
+      ...(product.mode === 'payment' ? { customer_creation: 'always' } : {}),
       line_items: [{ price: product.priceId, quantity: 1 }],
       client_reference_id: rdtCid || undefined,
       metadata: {

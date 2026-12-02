@@ -3,6 +3,7 @@ const stripe = require('../stripe');
 const db = require('../db');
 const { PRODUCT_CONFIG } = require('../config');
 const { sendConversionAlert } = require('../discord');
+const { hasPriorStripePurchase } = require('../lib/returningCustomer');
 
 const router = express.Router();
 
@@ -51,18 +52,7 @@ router.post(
 
           // Also check Stripe directly — catches purchases made outside the affiliate system
           if (!isReturningCustomer) {
-            const customers = await stripe.customers.list({ email: customerEmail, limit: 10 });
-            for (const customer of customers.data) {
-              const charges = await stripe.charges.list({
-                customer: customer.id,
-                created: { lt: session.created },
-                limit: 1,
-              });
-              if (charges.data.some(c => c.status === 'succeeded')) {
-                isReturningCustomer = true;
-                break;
-              }
-            }
+            isReturningCustomer = await hasPriorStripePurchase(customerEmail, session);
           }
         }
 
