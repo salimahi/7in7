@@ -150,6 +150,23 @@ const PROMPTS = [
     },
 
   },
+  {
+    cycle:           'January 2027 | Cycle 06',
+    month:           'January 2027',
+    revealAt:        '2027-01-08T00:00:00Z',   // January 7, 7pm EST
+    deadline:        '2027-01-15T00:00:00Z',   // 14th, 7pm ET
+    resultsRevealAt: '2027-01-22T17:00:00Z',   // 22nd, 12pm ET
+    text:            'TEST ONLY',
+    type:            'Photo',
+    image:           'img/prompts/2027-01.jpg',
+    winnerImage:     null,
+    winners: {
+      first:  null,
+      second: null,
+      third:  null,
+    },
+  },
+
   // Add future cycles below this line:
 
 ];
