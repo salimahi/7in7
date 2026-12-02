@@ -150,6 +150,23 @@ const PROMPTS = [
     },
 
   },
+  {
+    cycle:           'December 2026 | Cycle 06',
+    month:           'December 2026',
+    revealAt:        '2026-12-08T00:00:00Z',   // December 7, 7pm EST
+    deadline:        '2026-12-15T00:00:00Z',   // 14th, 7pm ET
+    resultsRevealAt: '2026-12-22T17:00:00Z',   // 22nd, 12pm ET
+    text:            'Include a Gift 🎁',
+    type:            'Object',
+    image:           'img/prompts/2026-12.jpg',
+    winnerImage:     null,
+    winners: {
+      first:  null,
+      second: null,
+      third:  null,
+    },
+  },
+
   // Add future cycles below this line:
 
 ];
