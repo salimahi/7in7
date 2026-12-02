@@ -1,0 +1,80 @@
+name: Monthly prompt card
+
+# Triggered by the Railway service (write7in7-webhook) via repository_dispatch (render-prompt) after you submit
+# the prompt form. Renders the card (img/prompts/YYYY-MM.jpg), the 9:16 story PNG + 10s MP4, adds the cycle to
+# js/prompts-data.js and opens a PR. Merging the PR (done from the approval email) publishes it; the site keeps it
+# hidden until revealAt (7pm ET on the 7th).
+# Requires: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+on:
+  repository_dispatch:
+    types: [render-prompt]
+  workflow_dispatch:
+    inputs:
+      data:
+        description: 'Prompt JSON {month,monthLabel,cycleNumber,mode,type,text,photoUrl,attribution,revealAt,deadline,resultsRevealAt,windowLabel,formLink}'
+        required: true
+      caption:
+        description: 'Social caption'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prompt
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Install ffmpeg (for the story MP4)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Write payload
+        env:
+          DATA: ${{ github.event.client_payload.data || github.event.inputs.data }}
+          CAPTION: ${{ github.event.client_payload.caption || github.event.inputs.caption }}
+        run: |
+          printf '%s' "$DATA" > "$RUNNER_TEMP/data.json"
+          printf '%s' "$CAPTION" > "$RUNNER_TEMP/caption.txt"
+          echo "MONTH=$(node -p "require('$RUNNER_TEMP/data.json').month")" >> "$GITHUB_ENV"
+          echo "LABEL=$(node -p "require('$RUNNER_TEMP/data.json').monthLabel")" >> "$GITHUB_ENV"
+      - name: Render card and update site data
+        run: |
+          node tools/render-prompt.js "$RUNNER_TEMP/data.json"
+          node tools/add-prompt.js "$RUNNER_TEMP/data.json"
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="prompts/$MONTH"
+          git config user.name "write7in7-bot"
+          git config user.email "contact@write7in7.com"
+          git checkout -B "$BRANCH"
+          git add "img/prompts/$MONTH.jpg" img/prompts/social js/prompts-data.js
+          git commit -m "Add $LABEL prompt card and cycle"
+          git push --force origin "$BRANCH"
+          {
+            echo "Prompt for $LABEL. Approve from the email (or merge this PR) to add it to the Prompts page; it stays hidden until the reveal time (7pm ET on the 7th)."
+            echo
+            echo "<!--caption-->"
+            cat "$RUNNER_TEMP/caption.txt"
+            echo
+            echo "<!--/caption-->"
+          } > "$RUNNER_TEMP/body.md"
+          # Reuse an open PR; after a merge/close (regenerating) open a new one.
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" != "0" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$LABEL prompt" --body-file "$RUNNER_TEMP/body.md"
+          fi
