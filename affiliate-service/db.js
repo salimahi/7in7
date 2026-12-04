@@ -47,6 +47,7 @@ async function runMigrations() {
     );
 
     ALTER TABLE conversions ADD COLUMN IF NOT EXISTS note TEXT;
+    ALTER TABLE conversions ADD COLUMN IF NOT EXISTS participant_email TEXT;
 
     CREATE INDEX IF NOT EXISTS idx_clicks_affiliate_id      ON clicks (affiliate_id);
     CREATE INDEX IF NOT EXISTS idx_conversions_affiliate_id ON conversions (affiliate_id);

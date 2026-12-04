@@ -1,7 +1,7 @@
 const express = require('express');
 const stripe = require('../stripe');
 const db = require('../db');
-const { PRODUCT_CONFIG } = require('../config');
+const { getProductConfig } = require('../config');
 const { sendConversionAlert } = require('../discord');
 const { hasPriorStripePurchase } = require('../lib/returningCustomer');
 
@@ -30,7 +30,7 @@ router.post(
     try {
       const productType = session.metadata && session.metadata.product_type;
       const affCode = session.metadata && session.metadata.aff_code;
-      const product = PRODUCT_CONFIG[productType];
+      const product = getProductConfig(productType);
 
       if (!product) {
         console.error(`[webhook] unknown product_type "${productType}" on session ${session.id}`);
@@ -38,6 +38,9 @@ router.post(
       }
 
       const customerEmail = (session.customer_details && session.customer_details.email) || null;
+      // Gifts: the participant is the recipient, so "new to Write 7 in 7" is judged on their email.
+      const recipientEmail = session.metadata && session.metadata.recipient_email;
+      const participantEmail = recipientEmail || customerEmail;
 
       let affiliateId = null;
       let affiliateName = null;
@@ -70,8 +73,8 @@ router.post(
 
       const { rows: inserted } = await db.query(
         `INSERT INTO conversions
-           (affiliate_id, stripe_session_id, product_type, amount_total_cents, commission_cents, customer_email)
-         VALUES ($1, $2, $3, $4, $5, $6)
+           (affiliate_id, stripe_session_id, product_type, amount_total_cents, commission_cents, customer_email, participant_email)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (stripe_session_id) DO NOTHING
          RETURNING id`,
         [
@@ -81,6 +84,7 @@ router.post(
           session.amount_total,
           product.commissionCents,
           customerEmail,
+          participantEmail,
         ]
       );
 
