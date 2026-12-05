@@ -118,23 +118,38 @@
 
     errorEl.textContent = '';
     submit.disabled = true;
+    const idleLabel = submit.textContent;
+    submit.textContent = 'Starting checkout...';
+    const reset = (msg) => {
+      errorEl.textContent = msg;
+      submit.disabled = false;
+      submit.textContent = idleLabel;
+    };
+    const generic = 'Something went wrong starting checkout. Please try again in a moment.';
+    // Abort if the service doesn't answer, so the button never just sits there.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
     try {
       const res = await fetch(`${baseUrl}/checkout-sessions`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
+        signal: ctrl.signal,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        errorEl.textContent = res.status === 400 && data.error ? data.error : 'Something went wrong starting checkout. Please try again in a moment.';
-        submit.disabled = false;
+        reset(res.status === 400 && data.error ? data.error : generic);
         return;
       }
+      if (!data.url) { reset(generic); return; }
       window.location.href = data.url;
     } catch (err) {
       console.error('[plans] failed to start checkout:', err);
-      errorEl.textContent = 'Something went wrong starting checkout. Please try again in a moment.';
-      submit.disabled = false;
+      reset(err && err.name === 'AbortError'
+        ? 'Checkout is taking too long to start. Please check your connection and try again.'
+        : generic);
+    } finally {
+      clearTimeout(timer);
     }
   });
 

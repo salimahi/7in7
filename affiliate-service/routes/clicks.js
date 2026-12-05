@@ -4,7 +4,7 @@ const db = require('../db');
 
 const router = express.Router();
 
-router.use(cors({ origin: process.env.ALLOWED_ORIGIN }));
+router.use(cors(require('../lib/corsOptions')));
 
 router.post('/', express.json(), async (req, res) => {
   const { refCode, landingPage, referrer } = req.body || {};

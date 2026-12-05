@@ -6,7 +6,7 @@ const { buildPlan } = require('../lib/plans');
 
 const router = express.Router();
 
-router.use(cors({ origin: process.env.ALLOWED_ORIGIN }));
+router.use(cors(require('../lib/corsOptions')));
 
 router.post('/', express.json(), async (req, res) => {
   const { productType, affCode, rdtCid, startChoice, buyerName, recipientName, recipientEmail, message, notifyDate } = req.body || {};
