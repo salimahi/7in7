@@ -26,6 +26,11 @@ function addMonths({ year, month }, n) {
   return { year: Math.floor(idx / 12), month: (idx % 12) + 1 };
 }
 
+function addDays({ year, month, day }, n) {
+  const d = new Date(Date.UTC(year, month - 1, day + n));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
 // Parses "plan_kind_cycles" product types, e.g. gift_3, self_12.
 function parsePlanType(productType) {
   const m = /^(self|gift)_(\d+)$/.exec(productType || '');
@@ -52,37 +57,35 @@ function resolveStart(now, startChoice) {
   return { start, lateWindow, lateCurrent, today: { year, month, day } };
 }
 
+// Gifts start with the first cycle whose prompt has not gone out by the notify date:
+// a notify date on or before the 7th starts that month; after the 7th it starts next
+// month (e.g. notify Dec 25 -> first prompt Jan 7). A gift notified today follows the
+// normal purchase rules, including the late-window choice.
+function resolveGiftStart(now, startChoice, notifyDate, today) {
+  if (notifyDate === isoDate(today)) return resolveStart(now, startChoice);
+  const [y, m, d] = notifyDate.split('-').map(Number);
+  const start = d <= 7 ? { year: y, month: m } : addMonths({ year: y, month: m }, 1);
+  return { start, lateCurrent: false, today };
+}
+
 // Builds everything the checkout/webhook needs, or throws {message} on bad input.
 function buildPlan({ productType, startChoice, buyerName, recipientName, recipientEmail, message, notifyDate }, now = new Date()) {
   const parsed = parsePlanType(productType);
   if (!parsed) return null;
   const { kind, cycles } = parsed;
-  const { start, lateCurrent, today } = resolveStart(now, startChoice);
-  const end = addMonths(start, cycles - 1);
 
-  const plan = {
-    kind,
-    cycles,
-    startCycle: cycleLabel(start),
-    endCycle: cycleLabel(end),
-    lateCurrent,
-    // 1-cycle purchase joining the live cycle is the late entry price ($35).
-    priceKey: cycles === 1 && lateCurrent ? 'PLAN_1_LATE' : `PLAN_${cycles}`,
-    metadata: {},
-  };
-
-  const todayIso = isoDate(today);
+  let resolved = resolveStart(now, startChoice);
+  const todayIso = isoDate(resolved.today);
+  let giftMeta = {};
   if (kind === 'gift') {
     const email = String(recipientEmail || '').trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('A valid recipient email is required.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(notifyDate || ''))) throw new Error('Choose the date the recipient should be notified.');
-    // Latest useful notify date is the 7th of the start cycle (when its prompt goes out);
-    // if that has passed (late entry), it must be today.
-    const start7th = isoDate({ ...start, day: 7 });
-    const latest = start7th > todayIso ? start7th : todayIso;
     if (notifyDate < todayIso) throw new Error('The notify date cannot be in the past.');
-    if (notifyDate > latest) throw new Error(`The notify date must be on or before ${latest} so the recipient is notified before the first prompt.`);
-    plan.metadata = {
+    const limit = isoDate(addDays(resolved.today, 366));
+    if (notifyDate > limit) throw new Error('Please choose a notify date within the next year.');
+    resolved = resolveGiftStart(now, startChoice, notifyDate, resolved.today);
+    giftMeta = {
       recipient_email: email,
       buyer_name: String(buyerName || '').trim().slice(0, 100),
       recipient_name: String(recipientName || '').trim().slice(0, 100),
@@ -91,14 +94,27 @@ function buildPlan({ productType, startChoice, buyerName, recipientName, recipie
     };
   }
 
-  plan.metadata = {
-    ...plan.metadata,
-    plan_kind: kind,
-    plan_cycles: String(cycles),
-    start_cycle: plan.startCycle,
-    end_cycle: plan.endCycle,
+  const { start, lateCurrent } = resolved;
+  const end = addMonths(start, cycles - 1);
+  const startCycle = cycleLabel(start);
+  const endCycle = cycleLabel(end);
+
+  return {
+    kind,
+    cycles,
+    startCycle,
+    endCycle,
+    lateCurrent,
+    // 1-cycle purchase joining the live cycle is the late entry price ($35).
+    priceKey: cycles === 1 && lateCurrent ? 'PLAN_1_LATE' : `PLAN_${cycles}`,
+    metadata: {
+      ...giftMeta,
+      plan_kind: kind,
+      plan_cycles: String(cycles),
+      start_cycle: startCycle,
+      end_cycle: endCycle,
+    },
   };
-  return plan;
 }
 
 module.exports = { buildPlan, parsePlanType, resolveStart, etParts, cycleLabel, SELF_CYCLES, GIFT_CYCLES };

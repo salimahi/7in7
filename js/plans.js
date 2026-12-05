@@ -17,7 +17,7 @@
   const todayIso = `${get('year')}-${get('month')}-${get('day')}`;
   const lateWindow = Number(get('day')) >= 7 && Number(get('day')) <= 14;
 
-  document.querySelectorAll('.plan-late-only').forEach((el) => { el.hidden = !lateWindow; });
+  const lateEls = document.querySelectorAll('.plan-late-only');
 
   giftNotify.min = todayIso;
   giftNotify.value = todayIso;
@@ -30,9 +30,32 @@
   const startChoice = () => checked('plan-start') || 'next';
   const cycles = () => Number(checked('plan-len'));
 
+  const monthName = (y, m) => new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  // Where a gift starts: notified today follows the normal rules (incl. the late-window
+  // choice); a later notify date starts with the first cycle whose 7th is on/after it.
+  // Mirrors resolveGiftStart() in affiliate-service/lib/plans.js.
+  function giftStartText() {
+    const notify = giftNotify.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(notify)) return '';
+    const [ny, nm, nd] = notify.split('-').map(Number);
+    if (notify === todayIso) {
+      if (nd < 7) return `Their first prompt arrives at 7pm ET on the 7th of ${monthName(ny, nm)}.`;
+      if (lateWindow && startChoice() === 'current') return `The ${monthName(ny, nm)} prompt is live now, so they get it right away (due 7pm ET on the 14th).`;
+      const nx = nm === 12 ? [ny + 1, 1] : [ny, nm + 1];
+      return `Their first prompt arrives at 7pm ET on the 7th of ${monthName(nx[0], nx[1])}.`;
+    }
+    const start = nd <= 7 ? [ny, nm] : (nm === 12 ? [ny + 1, 1] : [ny, nm + 1]);
+    return `Their first prompt arrives at 7pm ET on the 7th of ${monthName(start[0], start[1])}.`;
+  }
+
   function render() {
     const gift = isGift();
-    const lateCurrent = lateWindow && startChoice() === 'current';
+    // The late-window choice only applies to purchases that start today: always for
+    // yourself, and for a gift only when it is notified today.
+    const startApplies = lateWindow && (!gift || giftNotify.value === todayIso);
+    lateEls.forEach((el) => { el.hidden = !startApplies; });
+    const lateCurrent = startApplies && startChoice() === 'current';
 
     // 1 cycle costs $35 when it joins the live cycle (late entry).
     document.querySelector('.js-price-1').textContent = `$${lateCurrent ? LATE_1_PRICE : PRICES[1]}`;
@@ -52,6 +75,7 @@
     document.querySelector('.js-name-12').textContent = gift ? '12 cycles' : 'Annual Subscription';
 
     giftFields.hidden = !gift;
+    document.getElementById('gift-hint').textContent = gift ? giftStartText() : '';
     submit.textContent = gift ? 'Buy gift' : 'Register';
     errorEl.textContent = '';
   }
