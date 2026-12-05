@@ -277,6 +277,34 @@
         </p>
       </div>
 
+      <div id="plans-section" style="margin-top: 2.5rem;">
+        <p class="section-label" style="text-align:center;">Multi-Cycle Plans &amp; Gifts</p>
+        <form id="plan-form" class="stripe-option" style="max-width: 560px; margin: 0 auto; text-align:left;">
+          <div class="form-group">
+            <label><input type="radio" name="plan-for" value="self" checked> For me</label>
+            <label style="margin-left:1.25rem;"><input type="radio" name="plan-for" value="gift"> A gift for someone else</label>
+          </div>
+          <div class="form-group">
+            <label for="plan-cycles">Length</label>
+            <select id="plan-cycles"></select>
+          </div>
+          <div class="form-group plan-late-only" hidden>
+            <label>The current prompt is live. When should the first cycle start?</label>
+            <label><input type="radio" name="plan-start" value="current"> This cycle (late entry, due 7pm ET on the 14th)</label><br>
+            <label><input type="radio" name="plan-start" value="next" checked> Next cycle</label>
+          </div>
+          <div class="plan-gift-only" hidden>
+            <div class="form-group"><label for="plan-recipient-name">Recipient's name</label><input id="plan-recipient-name" type="text" maxlength="100"></div>
+            <div class="form-group"><label for="plan-recipient-email">Recipient's email</label><input id="plan-recipient-email" type="email"></div>
+            <div class="form-group"><label for="plan-notify">Notify them on</label><input id="plan-notify" type="date"></div>
+            <div class="form-group"><label for="plan-message">Message (optional)</label><textarea id="plan-message" maxlength="400" rows="3" style="width:100%;"></textarea></div>
+            <p style="font-size:0.8rem; color:var(--text-muted);">Their first prompt arrives at 7pm ET on the 7th of the start month. Unused cycles expire after the last cycle.</p>
+          </div>
+          <p id="plan-error" style="color:#b00020; font-size:0.9rem;" role="alert"></p>
+          <button id="plan-submit" class="btn btn-primary" type="submit" style="width:100%;">Continue to checkout</button>
+        </form>
+      </div>
+
       <div class="submit-notice" style="margin-top: 1.5rem;">
         <span style="flex-shrink:0; font-size:1rem;">💬</span>
         <span>
@@ -342,6 +370,7 @@
   <script src="js/reddit-attribution.js"></script>
   <script src="js/affiliate-attribution.js"></script>
   <script src="js/checkout.js"></script>
+  <script src="js/plans.js"></script>
   <script src="js/main.js"></script>
   <script src="js/register.js"></script>
 </body>
