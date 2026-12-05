@@ -77,6 +77,37 @@
       .stripe-options-row { flex-direction: column; }
     }
 
+    .plan-panel { max-width: 560px; margin: 0 auto; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.25rem 1.5rem 1.5rem; }
+    .gift-toggle-row { display: flex; justify-content: flex-end; margin-bottom: 0.75rem; }
+    .gift-switch { display: inline-flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 600; font-size: 0.9rem; user-select: none; }
+    .gift-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .gift-switch-track { width: 40px; height: 22px; border-radius: 11px; background: var(--card-border); position: relative; transition: background 0.2s; flex-shrink: 0; }
+    .gift-switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+    .gift-switch input:checked + .gift-switch-track { background: var(--gold); }
+    .gift-switch input:checked + .gift-switch-track::after { transform: translateX(18px); }
+    .gift-switch input:focus-visible + .gift-switch-track { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .plan-live-note { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.75rem; }
+    .plan-start { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .plan-start label { flex: 1; text-align: center; border: 1px solid var(--card-border); border-radius: 6px; padding: 0.45rem 0.5rem; cursor: pointer; }
+    .plan-start label:has(input:checked) { border-color: var(--gold); background: rgba(180, 154, 66, 0.1); }
+    .plan-start input { position: absolute; opacity: 0; pointer-events: none; }
+    .plan-list { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .plan-row { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--card-border); border-radius: 6px; padding: 0.6rem 0.85rem; cursor: pointer; }
+    .plan-row:has(input:checked) { border-color: var(--gold); background: rgba(180, 154, 66, 0.08); }
+    .plan-row input { accent-color: var(--gold); flex-shrink: 0; }
+    .plan-name { font-weight: 600; min-width: 4.5rem; }
+    .plan-note { flex: 1; font-size: 0.8rem; color: var(--text-muted); }
+    .plan-row { position: relative; }
+    .plan-row[data-badge]::before { content: attr(data-badge); position: absolute; top: -9px; right: 14px; font-family: 'Geist Mono', monospace; font-size: 0.55rem; font-weight: 500; letter-spacing: 0.14em; background: var(--gold); color: var(--dark); padding: 0.1rem 0.6rem; border-radius: 100px; line-height: 1.4; }
+    .plan-price { font-weight: 700; }
+    .plan-gift-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 0.75rem; margin-bottom: 1rem; }
+    .plan-gift-fields .full { grid-column: 1 / -1; }
+    .plan-gift-fields label { display: block; font-size: 0.8rem; margin-bottom: 0.2rem; }
+    .plan-gift-fields input, .plan-gift-fields textarea { width: 100%; }
+    @media (max-width: 600px) { .plan-gift-fields { grid-template-columns: 1fr; } }
+    .plan-panel [hidden] { display: none !important; }
+    .plan-error { color: #b00020; font-size: 0.9rem; min-height: 1.2em; margin: 0 0 0.5rem; }
+
     .stripe-option.featured {
       border-color: var(--gold);
       background: rgba(180, 154, 66, 0.06);
@@ -222,87 +253,33 @@
   <section class="section section-alt">
     <div class="container" style="max-width: 860px;">
 
-      <div id="register-standard">
-        <div class="stripe-options-row">
-          <div class="stripe-option">
-            <p class="stripe-option-label">Single Cycle Entry</p>
-            <p class="stripe-option-price"><span class="currency">US</span>$25</p>
-            <p class="stripe-option-savings" style="visibility:hidden;">&nbsp;</p>
-            <button class="btn btn-primary" data-checkout-product="register_single" style="width:100%;">Register</button>
-          </div>
-
-          <div class="stripe-option featured">
-            <p class="stripe-option-label">Annual Subscription</p>
-            <p class="stripe-option-price"><span class="currency">US</span>$20<span style="font-size:1rem;">/mo</span></p>
-            <p class="stripe-option-savings">US$240 billed annually</p>
-            <button class="btn btn-primary" data-checkout-product="subscription_annual" style="width:100%;">Subscribe</button>
-          </div>
-        </div>
-
-        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.5rem;">
-          Payment processing by Stripe. Your prompt and submission link will be emailed at 7pm ET on the 7th. See <a href="terms.html">Terms &amp; Conditions</a> for full details.
-        </p>
+      <div class="prize-callout plan-late-only" style="max-width: 560px; margin: 0 auto 1.5rem;" hidden>
+        <p class="prompt-cta-text"><strong>This month's prompt is already live.</strong> Join late or start a subscription to write this cycle &mdash; the deadline is still 7pm ET on the 14th. Not this month? Reserve your spot for the next cycle.</p>
       </div>
 
-      <div id="register-late" hidden>
-        <div class="prize-callout" style="margin-bottom: 1.5rem;">
-          <p class="prompt-cta-text"><strong>This month's prompt is already live.</strong> Join late or start a subscription to write this cycle &mdash; the deadline is still 7pm ET on the 14th. Not this month? Reserve your spot for the next cycle.</p>
+      <div class="plan-panel">
+        <div class="gift-toggle-row">
+          <label class="gift-switch"><input type="checkbox" id="gift-toggle"><span class="gift-switch-track"></span><span>This is a gift</span></label>
         </div>
-
-        <div class="stripe-options-row">
-          <div class="stripe-option">
-            <p class="stripe-option-label">Late Entry</p>
-            <p class="stripe-option-price"><span class="currency">US</span>$35</p>
-            <p class="stripe-option-savings"><span class="js-current-cycle-month">This cycle</span></p>
-            <button class="btn btn-primary" data-checkout-product="late_entry" style="width:100%;">Register</button>
-          </div>
-
-          <div class="stripe-option featured">
-            <p class="stripe-option-label">Annual Subscription</p>
-            <p class="stripe-option-price"><span class="currency">US</span>$20<span style="font-size:1rem;">/mo</span></p>
-            <p class="stripe-option-savings">US$240 billed annually</p>
-            <button class="btn btn-primary" data-checkout-product="subscription_annual" style="width:100%;">Subscribe</button>
-          </div>
-
-          <div class="stripe-option">
-            <p class="stripe-option-label">Next Cycle</p>
-            <p class="stripe-option-price"><span class="currency">US</span>$25</p>
-            <p class="stripe-option-savings"><span class="js-next-cycle-month">The next cycle</span></p>
-            <button class="btn btn-primary" data-checkout-product="register_single" style="width:100%;">Reserve a Spot</button>
-          </div>
+        <div class="plan-start plan-late-only" hidden>
+          <label><input type="radio" name="plan-start" value="current">Start this cycle</label>
+          <label><input type="radio" name="plan-start" value="next" checked>Start next cycle</label>
         </div>
-
-        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 0.5rem;">
-          Payment processing by Stripe. Late entries receive the prompt and submission link by email right after registering; standard entries are emailed at 7pm ET on the 7th. See <a href="terms.html">Terms &amp; Conditions</a> for full details.
-        </p>
-      </div>
-
-      <div id="plans-section" style="margin-top: 2.5rem;">
-        <p class="section-label" style="text-align:center;">Multi-Cycle Plans &amp; Gifts</p>
-        <form id="plan-form" class="stripe-option" style="max-width: 560px; margin: 0 auto; text-align:left;">
-          <div class="form-group">
-            <label><input type="radio" name="plan-for" value="self" checked> For me</label>
-            <label style="margin-left:1.25rem;"><input type="radio" name="plan-for" value="gift"> A gift for someone else</label>
-          </div>
-          <div class="form-group">
-            <label for="plan-cycles">Length</label>
-            <select id="plan-cycles"></select>
-          </div>
-          <div class="form-group plan-late-only" hidden>
-            <label>The current prompt is live. When should the first cycle start?</label>
-            <label><input type="radio" name="plan-start" value="current"> This cycle (late entry, due 7pm ET on the 14th)</label><br>
-            <label><input type="radio" name="plan-start" value="next" checked> Next cycle</label>
-          </div>
-          <div class="plan-gift-only" hidden>
-            <div class="form-group"><label for="plan-recipient-name">Recipient's name</label><input id="plan-recipient-name" type="text" maxlength="100"></div>
-            <div class="form-group"><label for="plan-recipient-email">Recipient's email</label><input id="plan-recipient-email" type="email"></div>
-            <div class="form-group"><label for="plan-notify">Notify them on</label><input id="plan-notify" type="date"></div>
-            <div class="form-group"><label for="plan-message">Message (optional)</label><textarea id="plan-message" maxlength="400" rows="3" style="width:100%;"></textarea></div>
-            <p style="font-size:0.8rem; color:var(--text-muted);">Their first prompt arrives at 7pm ET on the 7th of the start month. Unused cycles expire after the last cycle.</p>
-          </div>
-          <p id="plan-error" style="color:#b00020; font-size:0.9rem;" role="alert"></p>
-          <button id="plan-submit" class="btn btn-primary" type="submit" style="width:100%;">Continue to checkout</button>
-        </form>
+        <div class="plan-list" role="radiogroup" aria-label="Number of cycles">
+        <label class="plan-row"><input type="radio" name="plan-len" value="1" checked><span class="plan-name">1 cycle</span><span class="plan-note js-note-1"></span><span class="plan-price js-price-1"></span></label>
+        <label class="plan-row"><input type="radio" name="plan-len" value="3"><span class="plan-name">3 cycles</span><span class="plan-note js-note-3"></span><span class="plan-price js-price-3"></span></label>
+        <label class="plan-row"><input type="radio" name="plan-len" value="6"><span class="plan-name">6 cycles</span><span class="plan-note js-note-6"></span><span class="plan-price js-price-6"></span></label>
+        <label class="plan-row" data-badge="GREAT VALUE"><input type="radio" name="plan-len" value="9"><span class="plan-name">9 cycles</span><span class="plan-note js-note-9"></span><span class="plan-price js-price-9"></span></label>
+        <label class="plan-row" data-badge="BEST VALUE"><input type="radio" name="plan-len" value="12"><span class="plan-name js-name-12">12 cycles</span><span class="plan-note js-note-12"></span><span class="plan-price js-price-12"></span></label>
+        </div>
+        <div class="plan-gift-fields" id="gift-fields" hidden>
+          <div><label for="gift-recipient-name">Recipient's name</label><input id="gift-recipient-name" type="text" maxlength="100"></div>
+          <div><label for="gift-recipient-email">Recipient's email</label><input id="gift-recipient-email" type="email"></div>
+          <div class="full"><label for="gift-notify">Notify them on</label><input id="gift-notify" type="date"></div>
+          <div class="full"><label for="gift-message">Message (optional)</label><textarea id="gift-message" maxlength="400" rows="2"></textarea></div>
+        </div>
+        <p id="plan-error" class="plan-error" role="alert"></p>
+        <button id="plan-submit" class="btn btn-primary" type="button" style="width:100%;">Register</button>
       </div>
 
       <div class="submit-notice" style="margin-top: 1.5rem;">
@@ -311,6 +288,10 @@
           Want to connect with other writers before the next prompt drops? <a href="https://discord.gg/tGxDZydSep" target="_blank" rel="noopener">Join our Discord</a>.
         </span>
       </div>
+
+      <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 1.5rem;">
+        Payment processing by Stripe. Your prompt and submission link are emailed at 7pm ET on the 7th; late entries receive theirs right after registering. See <a href="terms.html">Terms &amp; Conditions</a> for full details.
+      </p>
 
     </div>
   </section>
