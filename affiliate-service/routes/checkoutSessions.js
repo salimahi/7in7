@@ -9,7 +9,7 @@ const router = express.Router();
 router.use(cors({ origin: process.env.ALLOWED_ORIGIN }));
 
 router.post('/', express.json(), async (req, res) => {
-  const { productType, affCode, rdtCid, startChoice, recipientName, recipientEmail, message, notifyDate } = req.body || {};
+  const { productType, affCode, rdtCid, startChoice, buyerName, recipientName, recipientEmail, message, notifyDate } = req.body || {};
 
   const product = getProductConfig(productType);
   if (!product) {
@@ -21,7 +21,7 @@ router.post('/', express.json(), async (req, res) => {
   let plan = null;
   let priceId = product.priceId;
   try {
-    plan = buildPlan({ productType, startChoice, recipientName, recipientEmail, message, notifyDate });
+    plan = buildPlan({ productType, startChoice, buyerName, recipientName, recipientEmail, message, notifyDate });
   } catch (err) {
     res.status(400).json({ error: err.message });
     return;

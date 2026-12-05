@@ -273,9 +273,10 @@
         <label class="plan-row" data-badge="BEST VALUE"><input type="radio" name="plan-len" value="12"><span class="plan-name js-name-12">12 cycles</span><span class="plan-note js-note-12"></span><span class="plan-price js-price-12"></span></label>
         </div>
         <div class="plan-gift-fields" id="gift-fields" hidden>
+          <div><label for="gift-buyer-name">Your name</label><input id="gift-buyer-name" type="text" maxlength="100"></div>
           <div><label for="gift-recipient-name">Recipient's name</label><input id="gift-recipient-name" type="text" maxlength="100"></div>
           <div><label for="gift-recipient-email">Recipient's email</label><input id="gift-recipient-email" type="email"></div>
-          <div class="full"><label for="gift-notify">Notify them on</label><input id="gift-notify" type="date"></div>
+          <div><label for="gift-notify">Notify them on</label><input id="gift-notify" type="date"></div>
           <div class="full"><label for="gift-message">Message (optional)</label><textarea id="gift-message" maxlength="400" rows="2"></textarea></div>
         </div>
         <p id="plan-error" class="plan-error" role="alert"></p>

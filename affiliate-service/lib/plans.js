@@ -53,7 +53,7 @@ function resolveStart(now, startChoice) {
 }
 
 // Builds everything the checkout/webhook needs, or throws {message} on bad input.
-function buildPlan({ productType, startChoice, recipientName, recipientEmail, message, notifyDate }, now = new Date()) {
+function buildPlan({ productType, startChoice, buyerName, recipientName, recipientEmail, message, notifyDate }, now = new Date()) {
   const parsed = parsePlanType(productType);
   if (!parsed) return null;
   const { kind, cycles } = parsed;
@@ -84,6 +84,7 @@ function buildPlan({ productType, startChoice, recipientName, recipientEmail, me
     if (notifyDate > latest) throw new Error(`The notify date must be on or before ${latest} so the recipient is notified before the first prompt.`);
     plan.metadata = {
       recipient_email: email,
+      buyer_name: String(buyerName || '').trim().slice(0, 100),
       recipient_name: String(recipientName || '').trim().slice(0, 100),
       gift_message: String(message || '').trim().slice(0, 400),
       notify_date: notifyDate,

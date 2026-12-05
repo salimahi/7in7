@@ -77,10 +77,15 @@
       rdtCid: window.W7I7Attribution ? window.W7I7Attribution.getStoredClickId() : '',
     };
     if (isGift()) {
+      body.buyerName = document.getElementById('gift-buyer-name').value;
       body.recipientName = document.getElementById('gift-recipient-name').value;
       body.recipientEmail = document.getElementById('gift-recipient-email').value;
       body.message = document.getElementById('gift-message').value;
       body.notifyDate = giftNotify.value;
+      if (!body.buyerName.trim()) {
+        errorEl.textContent = 'Please enter your name so the recipient knows who the gift is from.';
+        return;
+      }
       if (!body.recipientEmail.trim()) {
         errorEl.textContent = "Please enter the recipient's email.";
         return;
