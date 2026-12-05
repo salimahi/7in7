@@ -22,6 +22,28 @@ const KNOWN_PRODUCTS_BY_AMOUNT = {
   3500: KNOWN_PRODUCTS.late_entry,
 };
 
+// Multi-cycle plans and gifts (self_3/6/9, gift_1/3/6/9/12) are created by the
+// affiliate service with metadata.product_type, so they are labelled from it, not by price.
+function planProduct(productType) {
+  const m = /^(self|gift)_(\d+)$/.exec(productType || '');
+  if (!m) return undefined;
+  const [, kind, cycles] = m;
+  const label = `${cycles} ${Number(cycles) === 1 ? 'Cycle' : 'Cycles'}`;
+  return {
+    id: productType,
+    name: kind === 'gift' ? `Gift: ${label}` : `${label} Plan`,
+    category: kind === 'gift' ? 'Gift' : 'Entry Fee',
+  };
+}
+
+// metadata.product_type wins. The amount fallback is only for sessions with no
+// product_type (old Payment Links), so a typed session is never mislabelled by price.
+function resolveProduct(session) {
+  const productType = session.metadata && session.metadata.product_type;
+  if (productType) return KNOWN_PRODUCTS[productType] || planProduct(productType);
+  return KNOWN_PRODUCTS_BY_AMOUNT[session.amount_total];
+}
+
 app.post(
   '/webhooks/stripe',
   express.raw({ type: 'application/json' }),
@@ -46,8 +68,7 @@ app.post(
     try {
       const externalId =
         typeof session.customer === 'string' ? session.customer : session.customer && session.customer.id;
-      const productType = session.metadata && session.metadata.product_type;
-      const knownProduct = KNOWN_PRODUCTS[productType] || KNOWN_PRODUCTS_BY_AMOUNT[session.amount_total];
+      const knownProduct = resolveProduct(session);
 
       // Reddit's API schema types `metadata.value` as a double "in the base unit of the
       // currency" (e.g. dollars, example 10.99) — Stripe's amount_total is in the minor
