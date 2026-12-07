@@ -12,37 +12,58 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run tests
-        working-directory: affiliate-service
-        run: npm test
 
-  notify:
-    # Emails the result of every run. Needs two repo secrets (Settings > Secrets and
-    # variables > Actions): RESEND_API_KEY and NOTIFY_EMAIL. Skipped if either is missing.
-    needs: test
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    steps:
+      - name: Run tests
+        id: tests
+        working-directory: affiliate-service
+        continue-on-error: true
+        run: node --test --test-reporter=spec test/ 2>&1 | tee "$RUNNER_TEMP/test-output.txt"; exit "${PIPESTATUS[0]}"
+
+      # Emails the result with the list of checks. Needs two repo secrets (Settings >
+      # Secrets and variables > Actions): RESEND_API_KEY and NOTIFY_EMAIL. Skipped if missing.
       - name: Email result
+        if: ${{ always() }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
-          RESULT: ${{ needs.test.result }}
+          RESULT: ${{ steps.tests.outcome }}
+          WHAT: "Checkout pricing: late entry is only offered between the 7pm ET prompt drop on the 7th and the 7pm ET deadline on the 14th, so nobody is charged late-entry pricing before the prompt is out or after the cycle closes."
           REPO: ${{ github.repository }}
           REF: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$RESEND_API_KEY" ] || [ -z "$NOTIFY_EMAIL" ]; then
             echo "RESEND_API_KEY / NOTIFY_EMAIL not set; skipping email."
             exit 0
           fi
-          if [ "$RESULT" = "success" ]; then WORD="PASSED"; else WORD="FAILED ($RESULT)"; fi
+          OUT="$RUNNER_TEMP/test-output.txt"
+          TOTAL=$(grep -oP 'ℹ tests \K\d+' "$OUT" | tail -1)
+          FAILED=$(grep -oP 'ℹ fail \K\d+' "$OUT" | tail -1)
+          if [ "$RESULT" = "success" ]; then
+            WORD="PASSED"; SUMMARY="All ${TOTAL:-?} checks passed."
+          else
+            WORD="FAILED"; SUMMARY="${FAILED:-Some} of ${TOTAL:-?} checks failed. Do not rely on this code until it is fixed."
+          fi
+          FIRSTLINE=$(printf '%s' "$COMMIT_MSG" | head -n1)
           jq -n \
             --arg to "$NOTIFY_EMAIL" \
-            --arg subject "Tests $WORD: $REPO ($REF)" \
-            --arg html "<p>Tests <strong>$WORD</strong> for $REPO on $REF (${SHA:0:7}).</p><p><a href=\"$RUN_URL\">View the run</a></p>" \
-            '{from:"Write 7 in 7 <contact@write7in7.com>", to:[$to], subject:$subject, html:$html}' \
+            --arg subject "Tests $WORD: $WHAT ($REPO)" \
+            --arg word "$WORD" --arg summary "$SUMMARY" --arg what "$WHAT" \
+            --arg repo "$REPO" --arg ref "$REF" --arg sha "${SHA:0:7}" \
+            --arg commit "$FIRSTLINE" --arg url "$RUN_URL" \
+            --rawfile out "$OUT" \
+            '{from:"Write 7 in 7 <contact@write7in7.com>", to:[$to], subject:$subject,
+              html: ("<h2>Tests " + $word + "</h2><p>" + $summary + "</p>"
+                + "<p><strong>What is being tested:</strong> " + $what + "</p>"
+                + "<p><strong>Triggered by:</strong> " + ($commit | @html) + " (" + $sha + " on " + $ref + ", " + $repo + ")</p>"
+                + "<p><strong>Results:</strong></p><pre style=\"font-size:13px;white-space:pre-wrap\">" + ($out | gsub("\u001b\[[0-9;]*m";"") | @html) + "</pre>"
+                + "<p><a href=\"" + $url + "\">View the full run on GitHub</a></p>")}' \
           | curl -sS -f -X POST https://api.resend.com/emails \
               -H "Authorization: Bearer $RESEND_API_KEY" \
               -H "Content-Type: application/json" -d @-
+
+      - name: Fail the run if tests failed
+        if: ${{ steps.tests.outcome != 'success' }}
+        run: exit 1
