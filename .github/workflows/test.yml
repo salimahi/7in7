@@ -39,6 +39,7 @@ jobs:
             exit 0
           fi
           OUT="$RUNNER_TEMP/test-output.txt"
+          sed -i -E 's/\[[0-9;]*m//g' "$OUT"
           TOTAL=$(grep -oP 'ℹ tests \K\d+' "$OUT" | tail -1)
           FAILED=$(grep -oP 'ℹ fail \K\d+' "$OUT" | tail -1)
           if [ "$RESULT" = "success" ]; then
@@ -58,7 +59,7 @@ jobs:
               html: ("<h2>Tests " + $word + "</h2><p>" + $summary + "</p>"
                 + "<p><strong>What is being tested:</strong> " + $what + "</p>"
                 + "<p><strong>Triggered by:</strong> " + ($commit | @html) + " (" + $sha + " on " + $ref + ", " + $repo + ")</p>"
-                + "<p><strong>Results:</strong></p><pre style=\"font-size:13px;white-space:pre-wrap\">" + ($out | gsub("\u001b\[[0-9;]*m";"") | @html) + "</pre>"
+                + "<p><strong>Results:</strong></p><pre style=\"font-size:13px;white-space:pre-wrap\">" + ($out | @html) + "</pre>"
                 + "<p><a href=\"" + $url + "\">View the full run on GitHub</a></p>")}' \
           | curl -sS -f -X POST https://api.resend.com/emails \
               -H "Authorization: Bearer $RESEND_API_KEY" \
