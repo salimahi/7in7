@@ -1,0 +1,48 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run tests
+        working-directory: affiliate-service
+        run: npm test
+
+  notify:
+    # Emails the result of every run. Needs two repo secrets (Settings > Secrets and
+    # variables > Actions): RESEND_API_KEY and NOTIFY_EMAIL. Skipped if either is missing.
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Email result
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          RESULT: ${{ needs.test.result }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ] || [ -z "$NOTIFY_EMAIL" ]; then
+            echo "RESEND_API_KEY / NOTIFY_EMAIL not set; skipping email."
+            exit 0
+          fi
+          if [ "$RESULT" = "success" ]; then WORD="PASSED"; else WORD="FAILED ($RESULT)"; fi
+          jq -n \
+            --arg to "$NOTIFY_EMAIL" \
+            --arg subject "Tests $WORD: $REPO ($REF)" \
+            --arg html "<p>Tests <strong>$WORD</strong> for $REPO on $REF (${SHA:0:7}).</p><p><a href=\"$RUN_URL\">View the run</a></p>" \
+            '{from:"Write 7 in 7 <contact@write7in7.com>", to:[$to], subject:$subject, html:$html}' \
+          | curl -sS -f -X POST https://api.resend.com/emails \
+              -H "Authorization: Bearer $RESEND_API_KEY" \
+              -H "Content-Type: application/json" -d @-
