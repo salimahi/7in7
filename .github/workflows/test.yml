@@ -39,7 +39,7 @@ jobs:
             exit 0
           fi
           OUT="$RUNNER_TEMP/test-output.txt"
-          sed -i -E 's/\[[0-9;]*m//g' "$OUT"
+          sed -i -E 's/\x1b\[[0-9;]*m//g' "$OUT"
           TOTAL=$(grep -oP 'ℹ tests \K\d+' "$OUT" | tail -1)
           FAILED=$(grep -oP 'ℹ fail \K\d+' "$OUT" | tail -1)
           if [ "$RESULT" = "success" ]; then
