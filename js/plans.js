@@ -12,10 +12,14 @@
   const LATE_1_PRICE = 35;
 
   // Today in Eastern time; the cycle cutoffs (7th-14th late window) are ET.
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
   const get = (t) => parts.find((p) => p.type === t).value;
   const todayIso = `${get('year')}-${get('month')}-${get('day')}`;
-  const lateWindow = Number(get('day')) >= 7 && Number(get('day')) <= 14;
+  // Late window = prompt drop (7pm ET on the 7th) to deadline (7pm ET on the 14th).
+  const dayNum = Number(get('day'));
+  const hourNum = Number(get('hour'));
+  const lateWindow = (dayNum > 7 || (dayNum === 7 && hourNum >= 19)) &&
+                     (dayNum < 14 || (dayNum === 14 && hourNum < 19));
 
   const lateEls = document.querySelectorAll('.plan-late-only');
 

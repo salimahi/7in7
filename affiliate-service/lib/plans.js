@@ -11,10 +11,10 @@ const GIFT_CYCLES = [1, 3, 6, 9, 12];
 // Eastern-time calendar parts for `now`.
 function etParts(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric',
+    timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
   }).formatToParts(now);
   const get = (t) => Number(parts.find((p) => p.type === t).value);
-  return { year: get('year'), month: get('month'), day: get('day') };
+  return { year: get('year'), month: get('month'), day: get('day'), hour: get('hour') };
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -45,12 +45,16 @@ function parsePlanType(productType) {
 // month is the start; the 7th-14th is the late window where the buyer chooses;
 // after the 14th the start is next month.
 function resolveStart(now, startChoice) {
-  const { year, month, day } = etParts(now);
+  const { year, month, day, hour } = etParts(now);
   const current = { year, month };
   const next = addMonths(current, 1);
-  const lateWindow = day >= 7 && day <= 14;
+  // The prompt drops at 7pm ET on the 7th and the cycle closes at 7pm ET on the 14th,
+  // so those are the late-window edges (not midnight).
+  const beforeDrop = day < 7 || (day === 7 && hour < 19);
+  const afterClose = day > 14 || (day === 14 && hour >= 19);
+  const lateWindow = !beforeDrop && !afterClose;
   let start;
-  if (day < 7) start = current;
+  if (beforeDrop) start = current;
   else if (lateWindow) start = startChoice === 'current' ? current : next;
   else start = next;
   const lateCurrent = lateWindow && start === current; // joining the live cycle late

@@ -294,9 +294,10 @@
   }
 
   function buildUpcomingSection() {
+    const countdown = `<span id="next-cycle-countdown" role="timer" aria-label="Time until the next prompt" style="display:flex; justify-content:center; flex-wrap:nowrap; gap:clamp(0.5rem, 3vw, 1rem);"></span>`;
     const teaser = upcoming
       ? `Reserve your spot today and get an email with your prompt on ${fmtRevealShort(upcoming.revealAt)}.`
-      : `<span id="next-cycle-countdown" role="timer" aria-label="Time until the next prompt" style="display:flex; justify-content:center; flex-wrap:nowrap; gap:clamp(0.5rem, 3vw, 1rem);"></span>`;
+      : '';
 
     return `
       <section class="section">
@@ -305,7 +306,8 @@
             <p class="section-label">Next Cycle</p>
             <h2 class="section-title">${upcoming ? fmt(upcoming.revealAt, { month: 'long', year: 'numeric' }) : 'Coming Soon'}</h2>
             <div class="gold-rule"></div>
-            <p style="color:var(--text-muted); max-width:500px; margin:0 auto 2rem;">${teaser}</p>
+            ${teaser ? `<p style="color:var(--text-muted); max-width:500px; margin:0 auto 1.5rem;">${teaser}</p>` : ''}
+            <div style="margin:0 auto 2rem;">${countdown}</div>
             <div class="btn-group">
               <a href="register.html" class="btn btn-primary">Register Now</a>
             </div>
@@ -326,6 +328,6 @@
     : buildCurrentSection() + buildArchiveSection();
 
   const countdownEl = document.getElementById('next-cycle-countdown');
-  if (countdownEl) startCountdown(countdownEl, nextCycleTarget());
+  if (countdownEl) startCountdown(countdownEl, upcoming ? new Date(upcoming.revealAt).getTime() : nextCycleTarget());
 
 })();
