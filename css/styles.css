@@ -1102,7 +1102,6 @@ textarea::placeholder { color: rgba(107, 99, 82, 0.4); }
 .team-links { display: flex; justify-content: center; gap: 1rem; margin-bottom: 0.4rem; }
 .team-bio { text-align: left; }
 .team-bio p { color: var(--text-muted); margin-bottom: 1.1rem; font-size: 0.85rem; }
-.team-more[hidden] { display: none; }
 .team-toggle {
   background: none;
   border: 0;

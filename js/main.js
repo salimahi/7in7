@@ -94,15 +94,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Team bios: Read more / Show less
-  document.querySelectorAll('.team-toggle').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const more = document.getElementById(btn.getAttribute('aria-controls'));
-      const open = btn.getAttribute('aria-expanded') === 'true';
-      more.hidden = open;
-      btn.setAttribute('aria-expanded', String(!open));
-      btn.textContent = open ? 'Read more' : 'Show less';
-    });
-  });
-
 });
