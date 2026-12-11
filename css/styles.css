@@ -1080,6 +1080,44 @@ textarea::placeholder { color: rgba(107, 99, 82, 0.4); }
   }
 }
 
+/* Team cards */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 2.5rem;
+}
+.team-card { text-align: center; }
+.team-card .story-photo-img { max-width: 220px; margin: 0 auto 1.25rem; }
+.team-card h3 { font-size: 1.5rem; font-weight: 500; color: var(--dark); margin-bottom: 0.2rem; }
+.team-title {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 0.6rem;
+}
+.team-links { display: flex; justify-content: center; gap: 1rem; margin-bottom: 0.4rem; }
+.team-bio { text-align: left; }
+.team-bio p { color: var(--text-muted); margin-bottom: 1.1rem; font-size: 0.85rem; }
+.team-more[hidden] { display: none; }
+.team-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-dark);
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .team-grid { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; }
+}
+
 /* ============================================================
    PRICING
    ============================================================ */
