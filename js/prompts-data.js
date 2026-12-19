@@ -159,11 +159,11 @@ const PROMPTS = [
     text:            'Include a Gift 🎁',
     type:            'Object',
     image:           'img/prompts/2026-12.jpg',
-    winnerImage:     null,
+    winnerImage:     'img/prompts/winners/2026-12.png',
     winners: {
-      first:  null,
-      second: null,
-      third:  null,
+      first:  { name: 'Tyler Mandell', title: 'AdmissionsDay', instagram: 'tylermandell_' },
+      second: { name: 'Carolyn Minor', title: 'Duty Free', instagram: 'carollikesfood', tiktok: 'thepettymillenial' },
+      third:  { name: 'Glenn Gregory', title: 'MyFriendDoghead' },
     },
   },
 
