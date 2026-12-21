@@ -161,9 +161,9 @@ const PROMPTS = [
     image:           'img/prompts/2026-12.jpg',
     winnerImage:     'img/prompts/winners/2026-12.png',
     winners: {
-      first:  { name: 'Tyler Mandell', title: 'AdmissionsDay', instagram: 'tylermandell_' },
+      first:  { name: 'Tyler Mandell', title: 'Admissions Day', instagram: 'tylermandell_' },
       second: { name: 'Carolyn Minor', title: 'Duty Free', instagram: 'carollikesfood', tiktok: 'thepettymillenial' },
-      third:  { name: 'Glenn Gregory', title: 'MyFriendDoghead' },
+      third:  { name: 'Glenn Gregory', title: 'My Friend Doghead' },
     },
   },
 
